@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<style>
+    @page { margin: 15mm; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 20px; }
+    h1, h2, h3 { color: #2c3e50; }
+    
+    .window { 
+        border-radius: 8px; 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+        margin-bottom: 20px; 
+        overflow: hidden; 
+        border: 1px solid #ddd; 
+        break-inside: avoid; 
+        page-break-inside: avoid; 
+    }
+    
+    .vscode-header { background: #2d2d2d; color: #ccc; border-bottom: 1px solid #111; padding: 10px 15px; }
+    .vscode-title { font-family: 'Segoe UI', sans-serif; font-size: 13px; color: #9cdcfe; font-weight: bold; }
+
+    .content { padding: 15px; font-family: 'Consolas', 'Courier New', Courier, monospace; font-size: 12px; white-space: pre-wrap; word-wrap: break-word; margin: 0; }
+    .vscode-content { background: #1e1e1e; color: #d4d4d4; }
+    
+    .vscode-content .keyword { color: #569cd6; }
+    .vscode-content .string { color: #ce9178; }
+    .vscode-content .comment { color: #6a9955; }
+    .vscode-content .class { color: #4ec9b0; }
+
+    .placeholder-box {
+        border: 2px dashed #95a5a6;
+        background-color: #ecf0f1;
+        padding: 40px 20px;
+        text-align: center;
+        color: #7f8c8d;
+        font-weight: bold;
+        border-radius: 8px;
+        margin: 20px 0;
+        page-break-inside: avoid;
+    }
+</style>
+</head>
+<body>
+    <h1>E2 - Visor Accessible per a Digital Signage</h1>
+    <div style="background: #f8f9fa; border-left: 4px solid #2c3e50; padding: 15px; margin-bottom: 30px; border-radius: 4px;">
+        <strong>Nom:</strong> Usman Kane<br>
+        <strong>Curs:</strong> 2n DAW<br>
+        <strong>Professorat:</strong> Ramon Segarra
+    </div>
+   
+    <h2>1. Anàlisi i Solucions d'Accessibilitat (WCAG)</h2>
+    <p>Tenint en compte la distància de visualització (~2 metres) i la pantalla de 45 polzades, s'ha implementat:</p>
+    <ul>
+        <li><strong>Mida del text:</strong> Ús de funcions dinàmiques CSS (`clamp`) per escalar el text (mínim 22px per paràgrafs, 48px per títols).</li>
+        <li><strong>Contrast (WCAG AA):</strong> Fons fosc (`#0a0e1a`) amb lletra clara (`#f8fafc`) per augmentar la llegibilitat i reduir la fatiga visual, a més d'estalviar energia a la pantalla.</li>
+        <li><strong>Estructura Semàntica:</strong> Ús complet d'atributs `aria-label`, `role` i etiquetes HTML5 per garantir una experiència completament inclusiva i que compleix la normativa WCAG.</li>
+    </ul>
+    
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="vscode-title">Fitxer: public / visor / css / visor.css (Fragment de variables)</div>
+        </div>
+        <pre class="content vscode-content">
+:root {
+    <span class="comment">/* Colors d'alt contrast (WCAG AA) */</span>
+    <span class="keyword">--bg-primary</span>: <span class="string">#0a0e1a</span>;
+    <span class="keyword">--text-primary</span>: <span class="string">#f8fafc</span>;
+    
+    <span class="comment">/* Tipografia gran per distància de visualització (~2m) */</span>
+    <span class="keyword">--font-title</span>: <span class="class">clamp</span>(48px, 6vw, 96px);
+    <span class="keyword">--font-body</span>: <span class="class">clamp</span>(22px, 2.5vw, 40px);
+}
+        </pre>
+    </div>
+
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="vscode-title">Fitxer: public / visor / js / visor.js (Fragment WordPress API)</div>
+        </div>
+        <pre class="content vscode-content">
+<span class="comment">// Connexió dinàmica amb l'API del projecte M7 (WordPress IES Mollerussa)</span>
+<span class="keyword">async function</span> <span class="class">loadWPContent</span>(apiUrl) {
+    <span class="keyword">const</span> response = <span class="keyword">await</span> fetch(apiUrl);
+    <span class="keyword">const</span> posts = <span class="keyword">await</span> response.json();
+
+    <span class="keyword">let</span> html = <span class="string">'&lt;ul class="rss-items"&gt;'</span>;
+    posts.forEach(post => {
+        <span class="keyword">const</span> title = post.title.rendered;
+        <span class="keyword">const</span> cleanDesc = post.excerpt.rendered.replace(<span class="string">/&lt;[^&gt;]*&gt;/g</span>, <span class="string">''</span>);
+        html += <span class="string">`&lt;li&gt;&lt;div class="rss-item-title"&gt;</span>${title}<span class="string">&lt;/div&gt;&lt;/li&gt;`</span>;
+    });
+    DOM.slideBody.innerHTML = html;
+}
+        </pre>
+    </div>
+
+    <h2>2. Evidències Gràfiques (Captures de pantalla)</h2>
+
+    <h3>2.1. Selector de Pantalles (Usabilitat)</h3>
+    <p>Disseny intuïtiu i clar perquè qualsevol administrador pugui seleccionar la pantalla corresponent a l'encendre l'equip.</p>
+    <div style="text-align: center; margin: 20px 0; page-break-inside: avoid;">
+        <img src="captures/visor_selector.png" alt="Selector de pantalles del visor" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 1px solid #ddd;">
+    </div>
+
+    <h3>2.2. Reproducció Estàndard i Accessibilitat</h3>
+    <p>Es demostra el contrast adient i la mida de font àmplia durant una de les diapositives informatives.</p>
+    <div style="text-align: center; margin: 20px 0; page-break-inside: avoid;">
+        <img src="captures/visor_slide_standard.png" alt="Diapositiva estàndard amb contrast i font àmplia" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 1px solid #ddd;">
+    </div>
+
+    <h3>2.3. Dades Dinàmiques (API Externa M7)</h3>
+    <p>Integració AJAX processant l'API de notícies de l'institut i formatant-la directament sobre la interfície.</p>
+    <div style="text-align: center; margin: 20px 0; page-break-inside: avoid;">
+        <img src="captures/visor_slide_api.png" alt="Diapositiva amb dades dinàmiques de l'API de WordPress" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 1px solid #ddd;">
+    </div>
+
+</body>
+</html>

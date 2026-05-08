@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<style>
+    @page { margin: 15mm; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 20px; }
+    h1, h2, h3 { color: #2c3e50; }
+    
+    .window { 
+        border-radius: 8px; 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+        margin-bottom: 20px; 
+        overflow: hidden; 
+        border: 1px solid #ddd; 
+        break-inside: avoid; 
+        page-break-inside: avoid; 
+    }
+    
+    .vscode-header { background: #2d2d2d; color: #ccc; border-bottom: 1px solid #111; padding: 10px 15px; }
+    .vscode-title { font-family: 'Segoe UI', sans-serif; font-size: 13px; color: #9cdcfe; font-weight: bold; }
+
+    .content { padding: 15px; font-family: 'Consolas', 'Courier New', Courier, monospace; font-size: 12px; white-space: pre-wrap; word-wrap: break-word; margin: 0; }
+    .vscode-content { background: #1e1e1e; color: #d4d4d4; }
+    
+    .vscode-content .keyword { color: #569cd6; }
+    .vscode-content .string { color: #ce9178; }
+    .vscode-content .comment { color: #6a9955; }
+    .vscode-content .class { color: #4ec9b0; }
+
+    .placeholder-box {
+        border: 2px dashed #95a5a6;
+        background-color: #ecf0f1;
+        padding: 40px 20px;
+        text-align: center;
+        color: #7f8c8d;
+        font-weight: bold;
+        border-radius: 8px;
+        margin: 20px 0;
+        page-break-inside: avoid;
+    }
+</style>
+</head>
+<body>
+    <h1>E1 - Desenvolupament d'un Gestor Digital Signage</h1>
+    <div style="background: #f8f9fa; border-left: 4px solid #2c3e50; padding: 15px; margin-bottom: 30px; border-radius: 4px;">
+        <strong>Nom:</strong> Usman Kane<br>
+        <strong>Curs:</strong> 2n DAW<br>
+        <strong>Professorat:</strong> Ramon Segarra
+    </div>
+   
+    <h2>1. Arquitectura del Projecte (Backend)</h2>
+    <p>El projecte s'ha desenvolupat amb el framework Laravel. S'han creat dos blocs principals:</p>
+    <ul>
+        <li><strong>Panel d'Administració:</strong> Utilitzant Laravel Blade, Middlewares d'autenticació i controladors Resource per gestionar les Pantalles i les Diapositives de forma manual.</li>
+        <li><strong>API REST:</strong> Controladors separats per exposar la informació consolidada (contingut web + manuals) en format JSON per als dispositius de visualització.</li>
+    </ul>
+    
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="vscode-title">Fitxer: routes / api.php</div>
+        </div>
+        <pre class="content vscode-content">
+<span class="keyword">&lt;?php</span>
+<span class="keyword">use</span> Illuminate\Support\Facades\Route;
+<span class="keyword">use</span> App\Http\Controllers\Api\PantallaApiController;
+
+<span class="comment">// Rutes de l'API REST per al sistema de Digital Signage.</span>
+<span class="class">Route</span>::get(<span class="string">'/pantalles'</span>, [<span class="class">PantallaApiController</span>::class, <span class="string">'index'</span>]);
+<span class="class">Route</span>::get(<span class="string">'/pantalles/{id}'</span>, [<span class="class">PantallaApiController</span>::class, <span class="string">'show'</span>]);
+<span class="class">Route</span>::get(<span class="string">'/pantalles/{id}/diapositives'</span>, [<span class="class">PantallaApiController</span>::class, <span class="string">'diapositives'</span>]);
+        </pre>
+    </div>
+
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="vscode-title">Fitxer: app / Http / Controllers / Api / PantallaApiController.php (Fragment)</div>
+        </div>
+        <pre class="content vscode-content">
+<span class="keyword">public function</span> <span class="class">diapositives</span>(<span class="keyword">$id</span>)
+{
+    <span class="keyword">$pantalla</span> = <span class="class">Pantalla</span>::find(<span class="keyword">$id</span>);
+
+    <span class="keyword">if</span> (<span class="keyword">$pantalla</span>->bloquejada) {
+        <span class="keyword">return</span> response()->json([
+            <span class="string">'status'</span> => <span class="string">'bloquejada'</span>,
+            <span class="string">'missatge'</span> => <span class="string">'Aquesta pantalla està bloquejada'</span>,
+            <span class="string">'data'</span> => [],
+        ]);
+    }
+
+    <span class="keyword">$diapositives</span> = <span class="keyword">$pantalla</span>->diapositives()
+        ->where(<span class="string">'activa'</span>, <span class="keyword">true</span>)
+        ->orderBy(<span class="string">'ordre'</span>)
+        ->get();
+
+    <span class="keyword">return</span> response()->json([
+        <span class="string">'status'</span> => <span class="string">'ok'</span>,
+        <span class="string">'data'</span> => <span class="keyword">$diapositives</span>,
+    ]);
+}
+        </pre>
+    </div>
+
+    <h2>2. Vídeo / Captures Demostratives</h2>
+    <p>A continuació s'evidencien els requisits funcionals implementats segons l'enunciat:</p>
+
+    <h3>2.1. Llista del gestor Blade</h3>
+    <div style="text-align: center; margin: 20px 0; page-break-inside: avoid;">
+        <img src="captures/gestor_llista.png" alt="Llista de pantalles al panell d'administració" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 1px solid #ddd;">
+    </div>
+
+    <h3>2.2. Inserció d'una entrada manual</h3>
+    <p>La creació d'una nova diapositiva al panell i com aquesta altera l'ordre/es fixa.</p>
+    <div style="text-align: center; margin: 20px 0; page-break-inside: avoid;">
+        <img src="captures/gestor_formulari.png" alt="Formulari de creació d'una diapositiva" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 1px solid #ddd;">
+    </div>
+
+    <h3>2.3. Bloqueig d'una pantalla</h3>
+    <p>Opció de desactivar/bloquejar una pantalla perquè el visor mostri un missatge de fora de servei.</p>
+    <div style="text-align: center; margin: 20px 0; page-break-inside: avoid;">
+        <img src="captures/gestor_bloqueig.png" alt="Botó de bloqueig de pantalla al panell" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 1px solid #ddd;">
+    </div>
+
+    <h3>2.4. La visualització correcta de les dades del JSON</h3>
+    <p>Comprovació que l'API retorna el contingut sol·licitat (ja sigui web/WordPress o manuals).</p>
+    <div style="text-align: center; margin: 20px 0; page-break-inside: avoid;">
+        <img src="captures/gestor_api_json.png" alt="Resposta JSON de l'API de Digital Signage" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 1px solid #ddd;">
+    </div>
+
+</body>
+</html>

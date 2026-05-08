@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  laravel:
+    build: .
+    container_name: prova1_laravel
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "9999:8000"
+    depends_on:
+      - mysql
+    networks:
+      - prova_net
+
+  mysql:
+    image: mysql:8.0
+    container_name: prova1_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: laravel
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: laravel
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - prova_net
+
+networks:
+  prova_net:
+    driver: bridge
+
+volumes:
+  mysql_data:

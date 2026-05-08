@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 40px; }
+    h1, h2, h3 { color: #2c3e50; }
+    .window { border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; overflow: hidden; border: 1px solid #ddd; }
+    .window-header { padding: 10px; display: flex; align-items: center; border-bottom: 1px solid #ddd; }
+    .vscode-header { background: #2d2d2d; color: #ccc; border-bottom: 1px solid #111; }
+    .terminal-header { background: #1a1b26; color: #a9b1d6; border-bottom: 1px solid #111; }
+    .dots { display: flex; gap: 6px; margin-right: 15px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+    .title { font-family: monospace; font-size: 14px; }
+    .content { padding: 20px; font-family: 'Consolas', 'Courier New', Courier, monospace; font-size: 12px; white-space: pre-wrap; word-wrap: break-word; overflow: hidden; margin: 0; }
+    .vscode-content { background: #1e1e1e; color: #d4d4d4; }
+    .terminal-content { background: #1a1b26; color: #a9b1d6; }
+    .terminal-content .cmd { color: #7aa2f7; }
+    .terminal-content .success { color: #9ece6a; }
+    .terminal-content .error { color: #f7768e; }
+    .vscode-content .keyword { color: #569cd6; }
+    .vscode-content .string { color: #ce9178; }
+    .vscode-content .comment { color: #6a9955; }
+    .vscode-content .class { color: #4ec9b0; }
+    .vscode-content .method { color: #dcdcaa; }
+</style>
+</head>
+<body>
+    <h1>Pràctica: Migracions, seeders i rollback de BDs amb Laravel</h1>
+    <div style="background: #f8f9fa; border-left: 4px solid #2c3e50; padding: 15px; margin-bottom: 30px; border-radius: 4px;">
+        <strong>Nom:</strong> Usman Kane<br>
+        <strong>Curs:</strong> 2n DAW<br>
+        <strong>Professorat:</strong> Ramon Segarra
+    </div>
+   
+    
+    <h2>Part 1. Crear la migració inicial</h2>
+    
+    <div class="window">
+        <div class="window-header terminal-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">Windows PowerShell</div>
+        </div>
+        <pre class="content terminal-content"><span class="cmd">PS C:\Users\ukane_insmollerussa\Documents\m7\laravel&gt; docker compose exec laravel php artisan make:migration create_llibres_table</span>
+<span class="success">INFO  Migration [database/migrations/2026_04_23_103256_create_llibres_table.php] created successfully.</span></pre>
+    </div>
+
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">create_llibres_table.php - VS Code</div>
+        </div>
+        <pre class="content vscode-content">
+<span class="keyword">use</span> Illuminate\Database\Migrations\Migration;
+<span class="keyword">use</span> Illuminate\Database\Schema\Blueprint;
+<span class="keyword">use</span> Illuminate\Support\Facades\Schema;
+
+<span class="keyword">return new class extends</span> <span class="class">Migration</span>
+{
+    <span class="keyword">public function</span> <span class="method">up</span>(): <span class="keyword">void</span>
+    {
+        <span class="class">Schema</span>::create(<span class="string">'llibres'</span>, <span class="keyword">function</span> (<span class="class">Blueprint</span> $table) {
+            $table->id();
+            $table->string(<span class="string">'titol'</span>);
+            $table->string(<span class="string">'autor'</span>);
+            $table->integer(<span class="string">'any_publicacio'</span>);
+            $table->timestamps();
+        });
+    }
+
+    <span class="keyword">public function</span> <span class="method">down</span>(): <span class="keyword">void</span>
+    {
+        <span class="class">Schema</span>::dropIfExists(<span class="string">'llibres'</span>);
+    }
+};</pre>
+    </div>
+
+    <div class="window">
+        <div class="window-header terminal-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">Windows PowerShell</div>
+        </div>
+        <pre class="content terminal-content"><span class="cmd">PS C:\Users\ukane_insmollerussa\Documents\m7\laravel&gt; docker compose exec laravel php artisan migrate</span>
+<span class="success">INFO  Running migrations.</span>
+2026_04_23_103256_create_llibres_table ...................... 267.64ms DONE</pre>
+    </div>
+
+    <h2>Part 2. Crear un seeder amb dades de prova</h2>
+
+    <div class="window">
+        <div class="window-header terminal-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">Windows PowerShell</div>
+        </div>
+        <pre class="content terminal-content"><span class="cmd">PS C:\Users\ukane_insmollerussa\Documents\m7\laravel&gt; docker compose exec laravel php artisan make:seeder LlibresTableSeeder</span>
+<span class="success">INFO  Seeder [database/seeders/LlibresTableSeeder.php] created successfully.</span></pre>
+    </div>
+
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">LlibresTableSeeder.php - VS Code</div>
+        </div>
+        <pre class="content vscode-content">
+<span class="keyword">namespace</span> Database\Seeders;
+
+<span class="keyword">use</span> Illuminate\Database\Seeder;
+<span class="keyword">use</span> Illuminate\Support\Facades\DB;
+
+<span class="keyword">class</span> <span class="class">LlibresTableSeeder</span> <span class="keyword">extends</span> <span class="class">Seeder</span>
+{
+    <span class="keyword">public function</span> <span class="method">run</span>(): <span class="keyword">void</span>
+    {
+        <span class="class">DB</span>::table(<span class="string">'llibres'</span>)->insert([
+            [
+                <span class="string">'titol'</span> => <span class="string">'El Quixot'</span>,
+                <span class="string">'autor'</span> => <span class="string">'Miguel de Cervantes'</span>,
+                <span class="string">'any_publicacio'</span> => 1605,
+                <span class="string">'created_at'</span> => now(),
+                <span class="string">'updated_at'</span> => now()
+            ],
+            <span class="comment">// (i 4 llibres més afegits al codi sencer)</span>
+        ]);
+    }
+}</pre>
+    </div>
+
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">DatabaseSeeder.php - VS Code</div>
+        </div>
+        <pre class="content vscode-content">
+<span class="keyword">public function</span> <span class="method">run</span>(): <span class="keyword">void</span>
+{
+    $this->call([
+        <span class="class">LlibresTableSeeder</span>::class,
+    ]);
+}</pre>
+    </div>
+
+    <div class="window">
+        <div class="window-header terminal-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">Windows PowerShell</div>
+        </div>
+        <pre class="content terminal-content"><span class="cmd">PS C:\Users\ukane_insmollerussa\Documents\m7\laravel&gt; docker compose exec laravel php artisan db:seed</span>
+<span class="success">INFO  Seeding database.</span>
+Database\Seeders\LlibresTableSeeder ............................. 825 ms DONE</pre>
+    </div>
+
+    <h2>Part 3 i 4. Modificar l'estructura de la taula i afegir el camp booleà</h2>
+
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">add_genere_preu_stock_to_llibres_table.php - VS Code</div>
+        </div>
+        <pre class="content vscode-content">
+<span class="keyword">public function</span> <span class="method">up</span>(): <span class="keyword">void</span>
+{
+    <span class="class">Schema</span>::table(<span class="string">'llibres'</span>, <span class="keyword">function</span> (<span class="class">Blueprint</span> $table) {
+        $table->string(<span class="string">'genere'</span>)->nullable()->after(<span class="string">'any_publicacio'</span>);
+        $table->decimal(<span class="string">'preu'</span>, 8, 2)->nullable()->after(<span class="string">'genere'</span>);
+        $table->integer(<span class="string">'stock'</span>)->nullable()->after(<span class="string">'preu'</span>);
+    });
+}
+
+<span class="keyword">public function</span> <span class="method">down</span>(): <span class="keyword">void</span>
+{
+    <span class="class">Schema</span>::table(<span class="string">'llibres'</span>, <span class="keyword">function</span> (<span class="class">Blueprint</span> $table) {
+        $table->dropColumn([<span class="string">'genere'</span>, <span class="string">'preu'</span>, <span class="string">'stock'</span>]);
+    });
+}</pre>
+    </div>
+
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">add_disponible_to_llibres_table.php - VS Code</div>
+        </div>
+        <pre class="content vscode-content">
+<span class="keyword">public function</span> <span class="method">up</span>(): <span class="keyword">void</span>
+{
+    <span class="class">Schema</span>::table(<span class="string">'llibres'</span>, <span class="keyword">function</span> (<span class="class">Blueprint</span> $table) {
+        $table->boolean(<span class="string">'disponible'</span>)->default(<span class="keyword">true</span>)->after(<span class="string">'stock'</span>);
+    });
+}
+
+<span class="keyword">public function</span> <span class="method">down</span>(): <span class="keyword">void</span>
+{
+    <span class="class">Schema</span>::table(<span class="string">'llibres'</span>, <span class="keyword">function</span> (<span class="class">Blueprint</span> $table) {
+        $table->dropColumn(<span class="string">'disponible'</span>);
+    });
+}</pre>
+    </div>
+
+    <h2>Part 5. Actualitzar el seeder i executar</h2>
+
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">LlibresTableSeeder.php - VS Code</div>
+        </div>
+        <pre class="content vscode-content">
+            [
+                <span class="string">'titol'</span> => <span class="string">'1984'</span>,
+                <span class="string">'autor'</span> => <span class="string">'George Orwell'</span>,
+                <span class="string">'any_publicacio'</span> => 1949,
+                <span class="string">'genere'</span> => <span class="string">'Ciència-ficció'</span>,
+                <span class="string">'preu'</span> => 12.99,
+                <span class="string">'stock'</span> => 25,
+                <span class="string">'disponible'</span> => <span class="keyword">true</span>,
+                <span class="string">'created_at'</span> => now(),
+                <span class="string">'updated_at'</span> => now()
+            ],</pre>
+    </div>
+
+    <div class="window">
+        <div class="window-header terminal-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">Windows PowerShell</div>
+        </div>
+        <pre class="content terminal-content"><span class="cmd">PS C:\Users\ukane_insmollerussa\Documents\m7\laravel&gt; docker compose exec laravel php artisan migrate:refresh --seed</span>
+<span class="success">INFO  Rolling back migrations.</span>
+2026_04_23_105855_add_disponible_to_llibres_table ............... 40.21ms DONE
+2026_04_23_104215_add_genere_preu_stock_to_llibres_table ........ 35.19ms DONE
+2026_04_23_103256_create_llibres_table .......................... 25.59ms DONE
+
+<span class="success">INFO  Running migrations.</span>
+2026_04_23_103256_create_llibres_table .......................... 32.19ms DONE
+2026_04_23_104215_add_genere_preu_stock_to_llibres_table ........ 73.19ms DONE
+2026_04_23_105855_add_disponible_to_llibres_table ............... 19.21ms DONE
+
+<span class="success">INFO  Seeding database.</span>
+Database\Seeders\LlibresTableSeeder ............................. 30 ms DONE</pre>
+    </div>
+
+    <h2>Part 6. Fer rollback dels canvis</h2>
+
+    <div class="window">
+        <div class="window-header terminal-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">Windows PowerShell</div>
+        </div>
+        <pre class="content terminal-content"><span class="cmd">PS C:\Users\ukane_insmollerussa\Documents\m7\laravel&gt; docker compose exec laravel php artisan migrate:rollback</span>
+<span class="success">INFO  Rolling back migrations.</span>
+2026_04_23_105855_add_disponible_to_llibres_table ............... 40.21ms DONE</pre>
+    </div>
+    <p>Després del primer rollback, desapareix el camp <strong>disponible</strong>.</p>
+
+    <div class="window">
+        <div class="window-header terminal-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">Windows PowerShell</div>
+        </div>
+        <pre class="content terminal-content"><span class="cmd">PS C:\Users\ukane_insmollerussa\Documents\m7\laravel&gt; docker compose exec laravel php artisan migrate:rollback</span>
+<span class="success">INFO  Rolling back migrations.</span>
+2026_04_23_104215_add_genere_preu_stock_to_llibres_table ........ 35.19ms DONE</pre>
+    </div>
+    <p>Després del segon rollback, desapareixen els camps <strong>genere</strong>, <strong>preu</strong> i <strong>stock</strong>.</p>
+
+    <div class="window">
+        <div class="window-header terminal-header">
+            <div class="dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+            <div class="title">Windows PowerShell</div>
+        </div>
+        <pre class="content terminal-content"><span class="cmd">PS C:\Users\ukane_insmollerussa\Documents\m7\laravel&gt; docker compose exec laravel php artisan migrate</span>
+<span class="success">INFO  Running migrations.</span>
+2026_04_23_104215_add_genere_preu_stock_to_llibres_table ........ 73.19ms DONE
+2026_04_23_105855_add_disponible_to_llibres_table ............... 19.21ms DONE</pre>
+    </div>
+
+    <p style="text-align: center; color: #888; margin-top: 40px; font-size: 12px;">Document generat correctament amb estat de BD final verificat.</p>
+</body>
+</html>

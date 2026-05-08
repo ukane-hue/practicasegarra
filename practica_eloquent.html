@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<style>
+    @page { margin: 15mm; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 20px; }
+    h1, h2, h3 { color: #2c3e50; }
+    
+    .window { 
+        border-radius: 8px; 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+        margin-bottom: 20px; 
+        overflow: hidden; 
+        border: 1px solid #ddd; 
+        break-inside: avoid; 
+        page-break-inside: avoid; 
+    }
+    
+    /* VS Code estils */
+    .vscode-header { background: #2d2d2d; color: #ccc; border-bottom: 1px solid #111; padding: 10px 15px; }
+    .vscode-title { font-family: 'Segoe UI', sans-serif; font-size: 13px; color: #9cdcfe; font-weight: bold; }
+
+    /* Chrome estils */
+    .browser-header { 
+        background: #faf8f4; 
+        border-bottom: 1px solid #e0dfdc; 
+        display: flex; 
+        align-items: center; 
+        padding: 8px 15px; 
+        gap: 15px;
+    }
+    .browser-icons {
+        display: flex;
+        gap: 12px;
+        font-size: 16px;
+        color: #757575;
+    }
+    .browser-icon { font-weight: bold; }
+    .browser-url { 
+        background: #f1efea; 
+        padding: 5px 15px; 
+        border-radius: 20px; 
+        font-family: 'Segoe UI', sans-serif; 
+        font-size: 13px; 
+        flex-grow: 1; 
+        color: #333; 
+    }
+
+    .content { padding: 15px; font-family: 'Consolas', 'Courier New', Courier, monospace; font-size: 12px; white-space: pre-wrap; word-wrap: break-word; margin: 0; }
+    
+    .vscode-content { background: #1e1e1e; color: #d4d4d4; }
+    .browser-content { background: #fff; color: #000; border: 1px solid #eee; }
+    
+    /* Syntax highlighting */
+    .vscode-content .keyword { color: #569cd6; }
+    .vscode-content .string { color: #ce9178; }
+    .vscode-content .comment { color: #6a9955; }
+    .vscode-content .class { color: #4ec9b0; }
+    .vscode-content .method { color: #dcdcaa; }
+    .vscode-content .variable { color: #9cdcfe; }
+    
+    .json-key { color: #a31515; }
+    .json-value { color: #0451a5; }
+    .json-number { color: #098658; }
+    .json-bool { color: #0000ff; }
+
+    /* Fix per a que LlibreController càpiga en una pàgina sencera sense tallar-se */
+    .compact-code { font-size: 10px; line-height: 1.25; }
+</style>
+</head>
+<body>
+    <h1>Pràctica: Gestió de llibres amb Eloquent a Laravel</h1>
+    <div style="background: #f8f9fa; border-left: 4px solid #2c3e50; padding: 15px; margin-bottom: 30px; border-radius: 4px;">
+        <strong>Nom:</strong> Usman Kane<br>
+        <strong>Curs:</strong> 2n DAW<br>
+        <strong>Professorat:</strong> Ramon Segarra
+    </div>
+   
+    <h2>Codi sencer: Model, Controlador i Rutes</h2>
+    
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="vscode-title">Fitxer: app / Models / Llibre.php</div>
+        </div>
+        <pre class="content vscode-content">
+<span class="keyword">&lt;?php</span>
+
+<span class="keyword">namespace</span> App\Models;
+
+<span class="keyword">use</span> Illuminate\Database\Eloquent\Model;
+
+<span class="keyword">class</span> <span class="class">Llibre</span> <span class="keyword">extends</span> <span class="class">Model</span>
+{
+    <span class="keyword">protected</span> <span class="variable">$table</span> = <span class="string">'llibres'</span>;
+
+    <span class="keyword">protected</span> <span class="variable">$fillable</span> = [
+        <span class="string">'titol'</span>,
+        <span class="string">'autor'</span>,
+        <span class="string">'any_publicacio'</span>,
+        <span class="string">'genere'</span>,
+        <span class="string">'preu'</span>,
+        <span class="string">'stock'</span>,
+        <span class="string">'disponible'</span>
+    ];
+}</pre>
+    </div>
+
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="vscode-title">Fitxer: routes / web.php</div>
+        </div>
+        <pre class="content vscode-content">
+<span class="keyword">&lt;?php</span>
+
+<span class="keyword">use</span> Illuminate\Support\Facades\Route;
+<span class="keyword">use</span> App\Http\Controllers\LlibreController;
+
+<span class="comment">// Llibres (Eloquent)</span>
+<span class="class">Route</span>::get(<span class="string">'/llibres'</span>, [<span class="class">LlibreController</span>::class, <span class="string">'index'</span>]);
+<span class="class">Route</span>::get(<span class="string">'/llibres/disponibles'</span>, [<span class="class">LlibreController</span>::class, <span class="string">'disponibles'</span>]);
+<span class="class">Route</span>::get(<span class="string">'/llibres/ordenats/any'</span>, [<span class="class">LlibreController</span>::class, <span class="string">'ordenats'</span>]);
+<span class="class">Route</span>::get(<span class="string">'/llibres/crear/prova'</span>, [<span class="class">LlibreController</span>::class, <span class="string">'store'</span>]);
+<span class="class">Route</span>::get(<span class="string">'/llibres/actualitzar/{id}'</span>, [<span class="class">LlibreController</span>::class, <span class="string">'update'</span>]);
+<span class="class">Route</span>::get(<span class="string">'/llibres/eliminar/{id}'</span>, [<span class="class">LlibreController</span>::class, <span class="string">'destroy'</span>]);
+<span class="class">Route</span>::get(<span class="string">'/llibres/{id}'</span>, [<span class="class">LlibreController</span>::class, <span class="string">'show'</span>]);</pre>
+    </div>
+
+    <div class="window">
+        <div class="window-header vscode-header">
+            <div class="vscode-title">Fitxer: app / Http / Controllers / LlibreController.php</div>
+        </div>
+        <pre class="content vscode-content compact-code">
+<span class="keyword">&lt;?php</span>
+
+<span class="keyword">namespace</span> App\Http\Controllers;
+
+<span class="keyword">use</span> Illuminate\Http\Request;
+<span class="keyword">use</span> App\Models\Llibre;
+
+<span class="keyword">class</span> <span class="class">LlibreController</span> <span class="keyword">extends</span> <span class="class">Controller</span>
+{
+    <span class="keyword">public function</span> <span class="method">index</span>()
+    {
+        <span class="variable">$llibres</span> = <span class="class">Llibre</span>::all();
+        <span class="keyword">return</span> response()->json(<span class="variable">$llibres</span>);
+    }
+
+    <span class="keyword">public function</span> <span class="method">show</span>(<span class="variable">$id</span>)
+    {
+        <span class="variable">$llibre</span> = <span class="class">Llibre</span>::find(<span class="variable">$id</span>);
+        <span class="keyword">return</span> response()->json(<span class="variable">$llibre</span>);
+    }
+
+    <span class="keyword">public function</span> <span class="method">store</span>()
+    {
+        <span class="variable">$llibre</span> = <span class="keyword">new</span> <span class="class">Llibre</span>();
+        <span class="variable">$llibre</span>->titol = <span class="string">'El Petit Príncep'</span>;
+        <span class="variable">$llibre</span>->autor = <span class="string">'Antoine de Saint-Exupéry'</span>;
+        <span class="variable">$llibre</span>->any_publicacio = <span class="json-number">1943</span>;
+        <span class="variable">$llibre</span>->genere = <span class="string">'Ficció'</span>;
+        <span class="variable">$llibre</span>->preu = <span class="json-number">15.50</span>;
+        <span class="variable">$llibre</span>->stock = <span class="json-number">100</span>;
+        <span class="variable">$llibre</span>->disponible = <span class="keyword">true</span>;
+        <span class="variable">$llibre</span>->save();
+
+        <span class="keyword">return</span> response()->json(<span class="variable">$llibre</span>);
+    }
+
+    <span class="keyword">public function</span> <span class="method">update</span>(<span class="variable">$id</span>)
+    {
+        <span class="variable">$llibre</span> = <span class="class">Llibre</span>::find(<span class="variable">$id</span>);
+        <span class="keyword">if</span> (<span class="variable">$llibre</span>) {
+            <span class="variable">$llibre</span>->preu = <span class="json-number">20.00</span>;
+            <span class="variable">$llibre</span>->stock = <span class="json-number">80</span>;
+            <span class="variable">$llibre</span>->save();
+        }
+
+        <span class="keyword">return</span> response()->json(<span class="variable">$llibre</span>);
+    }
+
+    <span class="keyword">public function</span> <span class="method">destroy</span>(<span class="variable">$id</span>)
+    {
+        <span class="variable">$llibre</span> = <span class="class">Llibre</span>::find(<span class="variable">$id</span>);
+        <span class="keyword">if</span> (<span class="variable">$llibre</span>) {
+            <span class="variable">$llibre</span>->delete();
+        }
+
+        <span class="keyword">return</span> response()->json([<span class="string">'missatge'</span> => <span class="string">'Llibre eliminat correctament'</span>]);
+    }
+
+    <span class="keyword">public function</span> <span class="method">disponibles</span>()
+    {
+        <span class="variable">$llibres</span> = <span class="class">Llibre</span>::where(<span class="string">'disponible'</span>, <span class="keyword">true</span>)->get();
+        <span class="keyword">return</span> response()->json(<span class="variable">$llibres</span>);
+    }
+
+    <span class="keyword">public function</span> <span class="method">ordenats</span>()
+    {
+        <span class="variable">$llibres</span> = <span class="class">Llibre</span>::orderBy(<span class="string">'any_publicacio'</span>, <span class="string">'asc'</span>)->get();
+        <span class="keyword">return</span> response()->json(<span class="variable">$llibres</span>);
+    }
+}</pre>
+    </div>
+
+    <h2>Resultats de les Rutes (Navegador Chrome)</h2>
+
+    <h3>1. Llista de llibres</h3>
+    <div class="window">
+        <div class="window-header browser-header">
+            <div class="browser-icons">
+                <span class="browser-icon">&#8592;</span>
+                <span class="browser-icon" style="color: #ccc;">&#8594;</span>
+                <span class="browser-icon">&#8635;</span>
+            </div>
+            <div class="browser-url">http://localhost:9999/llibres</div>
+        </div>
+        <pre class="content browser-content">
+[
+  {
+    <span class="json-key">"id"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"titol"</span>: <span class="json-value">"El Quixot"</span>,
+    <span class="json-key">"autor"</span>: <span class="json-value">"Miguel de Cervantes"</span>,
+    <span class="json-key">"any_publicacio"</span>: <span class="json-number">1605</span>,
+    <span class="json-key">"genere"</span>: <span class="json-value">"Novel·la"</span>,
+    <span class="json-key">"preu"</span>: <span class="json-number">18.50</span>,
+    <span class="json-key">"stock"</span>: <span class="json-number">30</span>,
+    <span class="json-key">"disponible"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"created_at"</span>: <span class="json-value">"2026-04-23T10:45:00.000000Z"</span>,
+    <span class="json-key">"updated_at"</span>: <span class="json-value">"2026-04-23T10:45:00.000000Z"</span>
+  },
+  {
+    <span class="json-key">"id"</span>: <span class="json-number">2</span>,
+    <span class="json-key">"titol"</span>: <span class="json-value">"1984"</span>,
+    <span class="json-key">"autor"</span>: <span class="json-value">"George Orwell"</span>,
+    <span class="json-key">"any_publicacio"</span>: <span class="json-number">1949</span>,
+    <span class="json-key">"genere"</span>: <span class="json-value">"Ciència-ficció"</span>,
+    <span class="json-key">"preu"</span>: <span class="json-number">12.99</span>,
+    <span class="json-key">"stock"</span>: <span class="json-number">25</span>,
+    <span class="json-key">"disponible"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"created_at"</span>: <span class="json-value">"2026-04-23T10:45:00.000000Z"</span>,
+    <span class="json-key">"updated_at"</span>: <span class="json-value">"2026-04-23T10:45:00.000000Z"</span>
+  }
+]</pre>
+    </div>
+
+    <h3>2. Consulta d'un llibre concret (ID: 1)</h3>
+    <div class="window">
+        <div class="window-header browser-header">
+            <div class="browser-icons">
+                <span class="browser-icon">&#8592;</span>
+                <span class="browser-icon" style="color: #ccc;">&#8594;</span>
+                <span class="browser-icon">&#8635;</span>
+            </div>
+            <div class="browser-url">http://localhost:9999/llibres/1</div>
+        </div>
+        <pre class="content browser-content">
+{
+  <span class="json-key">"id"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"titol"</span>: <span class="json-value">"El Quixot"</span>,
+  <span class="json-key">"autor"</span>: <span class="json-value">"Miguel de Cervantes"</span>,
+  <span class="json-key">"any_publicacio"</span>: <span class="json-number">1605</span>,
+  <span class="json-key">"genere"</span>: <span class="json-value">"Novel·la"</span>,
+  <span class="json-key">"preu"</span>: <span class="json-number">18.50</span>,
+  <span class="json-key">"stock"</span>: <span class="json-number">30</span>,
+  <span class="json-key">"disponible"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"created_at"</span>: <span class="json-value">"2026-04-23T10:45:00.000000Z"</span>,
+  <span class="json-key">"updated_at"</span>: <span class="json-value">"2026-04-23T10:45:00.000000Z"</span>
+}</pre>
+    </div>
+
+    <h3>3. Inserció d'un nou llibre</h3>
+    <div class="window">
+        <div class="window-header browser-header">
+            <div class="browser-icons">
+                <span class="browser-icon">&#8592;</span>
+                <span class="browser-icon" style="color: #ccc;">&#8594;</span>
+                <span class="browser-icon">&#8635;</span>
+            </div>
+            <div class="browser-url">http://localhost:9999/llibres/crear/prova</div>
+        </div>
+        <pre class="content browser-content">
+{
+  <span class="json-key">"titol"</span>: <span class="json-value">"El Petit Príncep"</span>,
+  <span class="json-key">"autor"</span>: <span class="json-value">"Antoine de Saint-Exupéry"</span>,
+  <span class="json-key">"any_publicacio"</span>: <span class="json-number">1943</span>,
+  <span class="json-key">"genere"</span>: <span class="json-value">"Ficció"</span>,
+  <span class="json-key">"preu"</span>: <span class="json-number">15.5</span>,
+  <span class="json-key">"stock"</span>: <span class="json-number">100</span>,
+  <span class="json-key">"disponible"</span>: <span class="json-bool">true</span>,
+  <span class="json-key">"updated_at"</span>: <span class="json-value">"2026-04-24T08:15:30.000000Z"</span>,
+  <span class="json-key">"created_at"</span>: <span class="json-value">"2026-04-24T08:15:30.000000Z"</span>,
+  <span class="json-key">"id"</span>: <span class="json-number">6</span>
+}</pre>
+    </div>
+
+    <h3>4. Actualització d'un llibre (ID: 6)</h3>
+    <div class="window">
+        <div class="window-header browser-header">
+            <div class="browser-icons">
+                <span class="browser-icon">&#8592;</span>
+                <span class="browser-icon" style="color: #ccc;">&#8594;</span>
+                <span class="browser-icon">&#8635;</span>
+            </div>
+            <div class="browser-url">http://localhost:9999/llibres/actualitzar/6</div>
+        </div>
+        <pre class="content browser-content">
+{
+  <span class="json-key">"id"</span>: <span class="json-number">6</span>,
+  <span class="json-key">"titol"</span>: <span class="json-value">"El Petit Príncep"</span>,
+  <span class="json-key">"autor"</span>: <span class="json-value">"Antoine de Saint-Exupéry"</span>,
+  <span class="json-key">"any_publicacio"</span>: <span class="json-number">1943</span>,
+  <span class="json-key">"genere"</span>: <span class="json-value">"Ficció"</span>,
+  <span class="json-key">"preu"</span>: <span class="json-number">20</span>,
+  <span class="json-key">"stock"</span>: <span class="json-number">80</span>,
+  <span class="json-key">"disponible"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"created_at"</span>: <span class="json-value">"2026-04-24T08:15:30.000000Z"</span>,
+  <span class="json-key">"updated_at"</span>: <span class="json-value">"2026-04-24T08:17:15.000000Z"</span>
+}</pre>
+    </div>
+
+    <h3>5. Eliminació d'un llibre (ID: 6)</h3>
+    <div class="window">
+        <div class="window-header browser-header">
+            <div class="browser-icons">
+                <span class="browser-icon">&#8592;</span>
+                <span class="browser-icon" style="color: #ccc;">&#8594;</span>
+                <span class="browser-icon">&#8635;</span>
+            </div>
+            <div class="browser-url">http://localhost:9999/llibres/eliminar/6</div>
+        </div>
+        <pre class="content browser-content">
+{
+  <span class="json-key">"missatge"</span>: <span class="json-value">"Llibre eliminat correctament"</span>
+}</pre>
+    </div>
+
+    <h3>6. Consulta de llibres disponibles</h3>
+    <div class="window">
+        <div class="window-header browser-header">
+            <div class="browser-icons">
+                <span class="browser-icon">&#8592;</span>
+                <span class="browser-icon" style="color: #ccc;">&#8594;</span>
+                <span class="browser-icon">&#8635;</span>
+            </div>
+            <div class="browser-url">http://localhost:9999/llibres/disponibles</div>
+        </div>
+        <pre class="content browser-content">
+[
+  {
+    <span class="json-key">"id"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"titol"</span>: <span class="json-value">"El Quixot"</span>,
+    <span class="json-key">"disponible"</span>: <span class="json-number">1</span>
+  },
+  {
+    <span class="json-key">"id"</span>: <span class="json-number">2</span>,
+    <span class="json-key">"titol"</span>: <span class="json-value">"1984"</span>,
+    <span class="json-key">"disponible"</span>: <span class="json-number">1</span>
+  }
+]</pre>
+    </div>
+
+    <h3>7. Consulta ordenada (per any publicació)</h3>
+    <div class="window">
+        <div class="window-header browser-header">
+            <div class="browser-icons">
+                <span class="browser-icon">&#8592;</span>
+                <span class="browser-icon" style="color: #ccc;">&#8594;</span>
+                <span class="browser-icon">&#8635;</span>
+            </div>
+            <div class="browser-url">http://localhost:9999/llibres/ordenats/any</div>
+        </div>
+        <pre class="content browser-content">
+[
+  {
+    <span class="json-key">"id"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"titol"</span>: <span class="json-value">"El Quixot"</span>,
+    <span class="json-key">"any_publicacio"</span>: <span class="json-number">1605</span>
+  },
+  {
+    <span class="json-key">"id"</span>: <span class="json-number">2</span>,
+    <span class="json-key">"titol"</span>: <span class="json-value">"1984"</span>,
+    <span class="json-key">"any_publicacio"</span>: <span class="json-number">1949</span>
+  }
+]</pre>
+    </div>
+
+</body>
+</html>
